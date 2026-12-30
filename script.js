@@ -1,5 +1,6 @@
 /* ============================================================================
-   PREETHAM & SHEETAL — ROYAL WEDDING INVITATION INTERACTIONS
+   PREETHAM & SHEETAL — ROYAL WEDDING INVITATION
+   Silky-smooth continuous scroll physics, true 3D doors & palace corridor
    ============================================================================ */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -46,7 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* --------------------------------------------------------------------------
-     2. Royal Double Door Reveal
+     2. True 3D Double Door Reveal Behind Stationary Carved Sandstone Arch
      -------------------------------------------------------------------------- */
   const openDoors = () => {
     if (doorHasOpened) return;
@@ -57,15 +58,15 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
       body.classList.remove('locked');
       body.classList.add('revealed');
-    }, 520);
+    }, 820);
 
     setTimeout(() => {
       doorOverlay.classList.add('is-opened');
-      // Ensure Leaflet maps compute sizes properly once page unlocks
       if (window.__weddingMaps) {
         window.__weddingMaps.forEach((m) => m.invalidateSize());
       }
-    }, 1550);
+      updateTargets();
+    }, 1850);
   };
 
   openInviteBtn.addEventListener('click', (e) => {
@@ -86,99 +87,182 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* --------------------------------------------------------------------------
-     3. Horizontal Panoramic 8-Function Gallery
+     3. Unified Silky-Smooth Lerped Motion Engine
+        - Hero twilight parallax
+        - Vertical-to-horizontal 8-function palace corridor glide
+        - Vintage car driving smoothly across the sandstone archway
+        - Subtle editorial couple photo float parallax
      -------------------------------------------------------------------------- */
+  const heroBg = document.querySelector('.hero-bg');
+  const heroContent = document.querySelector('.hero-content');
+  const heroSection = document.getElementById('hero');
+
+  const runway = document.getElementById('celebrations');
   const eventsTrack = document.getElementById('eventsTrack');
-  const cards = Array.from(eventsTrack.querySelectorAll('.event-card'));
-  const dotsWrap = document.getElementById('galleryDots');
-  const prevBtn = document.getElementById('galleryPrev');
-  const nextBtn = document.getElementById('galleryNext');
-  const galleryCounter = document.getElementById('galleryCounter');
-  const galleryLabel = document.getElementById('galleryLabel');
+  const cards = eventsTrack ? Array.from(eventsTrack.querySelectorAll('.event-card')) : [];
+  const cardImgs = cards.map((c) => c.querySelector('img'));
+  const cardOverlays = cards.map((c) => c.querySelector('.event-overlay'));
+  const progressFill = document.getElementById('corridorProgressFill');
 
-  const eventNames = cards.map((card) =>
-    card.querySelector('.event-title')?.textContent.trim() || ''
-  );
-
-  // Build pagination dots
-  const dots = cards.map((_, idx) => {
-    const dot = document.createElement('button');
-    dot.type = 'button';
-    dot.className = idx === 0 ? 'gallery-dot active' : 'gallery-dot';
-    dot.setAttribute('role', 'tab');
-    dot.setAttribute('aria-label', `Go to ${eventNames[idx]}`);
-    dot.addEventListener('click', () => scrollToSlide(idx));
-    dotsWrap.appendChild(dot);
-    return dot;
-  });
-
-  let activeIdx = 0;
-
-  const updateGalleryUI = (idx) => {
-    activeIdx = Math.max(0, Math.min(cards.length - 1, idx));
-    dots.forEach((d, i) => d.classList.toggle('active', i === activeIdx));
-    prevBtn.disabled = activeIdx === 0;
-    nextBtn.disabled = activeIdx === cards.length - 1;
-    galleryCounter.textContent = `${activeIdx + 1} / ${cards.length}`;
-    galleryLabel.textContent = eventNames[activeIdx];
-  };
-
-  const scrollToSlide = (idx) => {
-    const target = cards[Math.max(0, Math.min(cards.length - 1, idx))];
-    if (!target) return;
-    eventsTrack.scrollTo({
-      left: target.offsetLeft,
-      behavior: 'smooth',
-    });
-  };
-
-  prevBtn.addEventListener('click', () => scrollToSlide(activeIdx - 1));
-  nextBtn.addEventListener('click', () => scrollToSlide(activeIdx + 1));
-
-  let scrollRaf = null;
-  eventsTrack.addEventListener('scroll', () => {
-    if (scrollRaf) return;
-    scrollRaf = requestAnimationFrame(() => {
-      scrollRaf = null;
-      const w = eventsTrack.clientWidth || 1;
-      const idx = Math.round(eventsTrack.scrollLeft / w);
-      updateGalleryUI(idx);
-    });
-  }, { passive: true });
-
-  // Keyboard arrow support when focused
-  eventsTrack.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') scrollToSlide(activeIdx + 1);
-    if (e.key === 'ArrowLeft') scrollToSlide(activeIdx - 1);
-  });
-
-  updateGalleryUI(0);
-
-  /* --------------------------------------------------------------------------
-     4. Scroll-Driven Vintage Car Animation Across Archway
-     -------------------------------------------------------------------------- */
   const carScene = document.getElementById('car-scene');
   const drivingCar = document.getElementById('drivingCar');
 
-  const updateCarPosition = () => {
-    if (!carScene || !drivingCar) return;
-    const rect = carScene.getBoundingClientRect();
-    const vh = window.innerHeight;
-    // Progress 0 when section top enters bottom of viewport, 1 when section bottom leaves top
-    const total = vh + rect.height;
-    const raw = (vh - rect.top) / total;
-    const progress = Math.max(0, Math.min(1, raw));
-    // Glide smoothly from left edge (-35%) across center archway to right (165%)
-    const tx = -38 + progress * 205;
-    drivingCar.style.transform = `translateX(${tx.toFixed(2)}%)`;
+  const photoLeft = document.querySelector('.editorial-photo.left');
+  const photoRight = document.querySelector('.editorial-photo.right');
+
+  const maxShiftSlides = Math.max(0, cards.length - 1); // 7
+
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+
+  let tgtHero = 0, curHero = 0;
+  let tgtCorridor = 0, curCorridor = 0;
+  let tgtCar = 0, curCar = 0;
+  let tgtPhoto = 0, curPhoto = 0;
+
+  const updateTargets = () => {
+    const sy = window.scrollY;
+    const vh = window.innerHeight || 1;
+
+    // Hero parallax progress (0..1 across first viewport)
+    if (heroSection) {
+      tgtHero = clamp01(sy / (heroSection.offsetHeight || vh));
+    }
+
+    // Sticky 8-function horizontal corridor progress (0..1)
+    if (runway) {
+      const r = runway.getBoundingClientRect();
+      const scrollable = Math.max(1, runway.offsetHeight - vh);
+      tgtCorridor = clamp01(-r.top / scrollable);
+    }
+
+    // Vintage car progress (0 entering bottom -> 1 exiting top)
+    if (carScene) {
+      const cr = carScene.getBoundingClientRect();
+      tgtCar = clamp01((vh - cr.top) / (vh + cr.height));
+    }
+
+    // Couple gallery gentle parallax
+    if (photoLeft) {
+      const pr = photoLeft.getBoundingClientRect();
+      tgtPhoto = clamp01((vh - pr.top) / (vh + pr.height * 1.4));
+    }
   };
 
-  window.addEventListener('scroll', () => requestAnimationFrame(updateCarPosition), { passive: true });
-  window.addEventListener('resize', updateCarPosition);
-  updateCarPosition();
+  // Optional direct horizontal touch-swipe on the corridor converts smoothly into vertical scroll!
+  let touchStartX = null, touchStartY = null, touchStartScrollY = 0, isHorizSwipe = null;
+  if (runway) {
+    runway.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      touchStartScrollY = window.scrollY;
+      isHorizSwipe = null;
+    }, { passive: true });
+
+    runway.addEventListener('touchmove', (e) => {
+      if (touchStartX === null) return;
+      const dx = touchStartX - e.touches[0].clientX;
+      const dy = touchStartY - e.touches[0].clientY;
+      if (isHorizSwipe === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+        isHorizSwipe = Math.abs(dx) > Math.abs(dy);
+      }
+      if (isHorizSwipe) {
+        // Horizontal drag maps naturally across the vertical runway
+        window.scrollTo({ top: touchStartScrollY + dx * 2.2, behavior: 'instant' });
+      }
+    }, { passive: true });
+
+    runway.addEventListener('touchend', () => {
+      touchStartX = touchStartY = isHorizSwipe = null;
+    }, { passive: true });
+  }
+
+  // Smooth exponential lerp loop
+  const applyTransforms = () => {
+    // Hero subtle depth
+    if (heroBg) {
+      heroBg.style.transform = `translate3d(0, ${(curHero * 58).toFixed(2)}px, 0) scale(${(1.01 + curHero * 0.05).toFixed(4)})`;
+    }
+    if (heroContent) {
+      heroContent.style.transform = `translate3d(0, ${(curHero * 34).toFixed(2)}px, 0)`;
+      heroContent.style.opacity = String((1 - curHero * 0.92).toFixed(3));
+    }
+
+    // 8-Function Seamless Palace Corridor glide
+    if (eventsTrack) {
+      const shiftPct = curCorridor * maxShiftSlides * 100;
+      eventsTrack.style.transform = `translate3d(${(-shiftPct).toFixed(3)}%, 0, 0)`;
+
+      // Subtle inner depth parallax per archway card
+      const floatIdx = curCorridor * maxShiftSlides;
+      for (let i = 0; i < cards.length; i++) {
+        const delta = i - floatIdx; // 0 when centered, -1 left, +1 right
+        if (Math.abs(delta) <= 1.35) {
+          const img = cardImgs[i];
+          const ov = cardOverlays[i];
+          if (img) {
+            img.style.transform = `translate3d(${(delta * -3.5).toFixed(2)}%, 0, 0) scale(1.05)`;
+          }
+          if (ov) {
+            const fade = clamp01(1 - Math.abs(delta) * 0.9);
+            ov.style.transform = `translate3d(${(delta * 16).toFixed(2)}px, 0, 0)`;
+            ov.style.opacity = fade.toFixed(3);
+          }
+        }
+      }
+    }
+
+    if (progressFill) {
+      progressFill.style.transform = `scaleX(${curCorridor.toFixed(4)})`;
+    }
+
+    // Vintage car smoothly cruising left -> right across palace archway
+    if (drivingCar) {
+      const tx = -42 + curCar * 212;
+      drivingCar.style.transform = `translate3d(${tx.toFixed(2)}%, 0, 0)`;
+    }
+
+    // Subtle opposite float on editorial couple photos
+    if (photoLeft) {
+      const py = (curPhoto - 0.5) * -22;
+      photoLeft.style.transform = `translate3d(0, ${py.toFixed(2)}px, 0) rotate(-0.8deg)`;
+    }
+    if (photoRight) {
+      const py = (curPhoto - 0.5) * 20;
+      photoRight.style.transform = `translate3d(0, ${py.toFixed(2)}px, 0) rotate(0.9deg)`;
+    }
+  };
+
+  let snapNextFrame = false;
+  const tickMotion = () => {
+    const k = snapNextFrame ? 1 : 0.14;
+    snapNextFrame = false;
+    curHero += (tgtHero - curHero) * k;
+    curCorridor += (tgtCorridor - curCorridor) * k;
+    curCar += (tgtCar - curCar) * (k === 1 ? 1 : 0.12);
+    curPhoto += (tgtPhoto - curPhoto) * k;
+    applyTransforms();
+    requestAnimationFrame(tickMotion);
+  };
+
+  window.addEventListener('scroll', updateTargets, { passive: true });
+  window.addEventListener('resize', updateTargets);
+  updateTargets();
+  snapNextFrame = true;
+  tickMotion();
+
+  // Exposed strictly for deterministic frame-exact reel recording
+  window.__psSnap = () => {
+    updateTargets();
+    curHero = tgtHero;
+    curCorridor = tgtCorridor;
+    curCar = tgtCar;
+    curPhoto = tgtPhoto;
+    applyTransforms();
+  };
 
   /* --------------------------------------------------------------------------
-     5. Intersection Observer for Scroll Reveals
+     4. Smooth Reveal Observer
      -------------------------------------------------------------------------- */
   const revealEls = document.querySelectorAll('.reveal-on-scroll');
   if ('IntersectionObserver' in window) {
@@ -191,7 +275,7 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         });
       },
-      { threshold: 0.14 }
+      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
     );
     revealEls.forEach((el) => io.observe(el));
   } else {
@@ -199,36 +283,38 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* --------------------------------------------------------------------------
-     6. Copy Wedding Hashtag Button
+     5. Copy Wedding Hashtag Button
      -------------------------------------------------------------------------- */
   const copyBtn = document.getElementById('copyHashtagBtn');
   const hashtagText = document.getElementById('hashtagText');
   const copyToast = document.getElementById('copyToast');
 
-  copyBtn.addEventListener('click', async () => {
-    const tag = hashtagText.textContent.trim();
-    try {
-      await navigator.clipboard.writeText(tag);
-    } catch {
-      const ta = document.createElement('textarea');
-      ta.value = tag;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-    }
-    copyBtn.textContent = 'Hashtag copied!';
-    copyToast.classList.add('show');
-    setTimeout(() => {
-      copyBtn.textContent = 'Copy the hashtag';
-      copyToast.classList.remove('show');
-    }, 2400);
-  });
+  if (copyBtn && hashtagText && copyToast) {
+    copyBtn.addEventListener('click', async () => {
+      const tag = hashtagText.textContent.trim();
+      try {
+        await navigator.clipboard.writeText(tag);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = tag;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      copyBtn.textContent = 'Hashtag copied!';
+      copyToast.classList.add('show');
+      setTimeout(() => {
+        copyBtn.textContent = 'Copy the hashtag';
+        copyToast.classList.remove('show');
+      }, 2400);
+    });
+  }
 
   /* --------------------------------------------------------------------------
-     7. Live Countdown Timer to 11 February 2027 (Dusk — 6:00 PM IST)
+     6. Live Countdown Timer to 11 February 2027 (Dusk — 6:00 PM IST)
      -------------------------------------------------------------------------- */
   const targetDate = new Date('2027-02-11T18:00:00+05:30').getTime();
   const cdDays = document.getElementById('cdDays');
@@ -247,21 +333,17 @@ document.addEventListener('DOMContentLoaded', () => {
       cdSeconds.textContent = '00';
       return;
     }
-    const days = diff / (1000 * 60 * 60 * 24);
-    const hours = (diff / (1000 * 60 * 60)) % 24;
-    const mins = (diff / (1000 * 60)) % 60;
-    const secs = (diff / 1000) % 60;
-    cdDays.textContent = pad(days);
-    cdHours.textContent = pad(hours);
-    cdMinutes.textContent = pad(mins);
-    cdSeconds.textContent = pad(secs);
+    cdDays.textContent = pad(diff / (1000 * 60 * 60 * 24));
+    cdHours.textContent = pad((diff / (1000 * 60 * 60)) % 24);
+    cdMinutes.textContent = pad((diff / (1000 * 60)) % 60);
+    cdSeconds.textContent = pad((diff / 1000) % 60);
   };
 
   tickCountdown();
   setInterval(tickCountdown, 1000);
 
   /* --------------------------------------------------------------------------
-     8. Smooth Back to Top
+     7. Smooth Back to Top
      -------------------------------------------------------------------------- */
   const backToTopBtn = document.getElementById('backToTopBtn');
   if (backToTopBtn) {
@@ -272,11 +354,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* --------------------------------------------------------------------------
-     9. Interactive OpenStreetMap Maps (Leaflet)
+     8. Interactive OpenStreetMap Maps (Leaflet)
      -------------------------------------------------------------------------- */
   const initMaps = () => {
     if (typeof L === 'undefined') {
-      // Fallback graceful static notice if Leaflet CDN is unavailable offline
       document.querySelectorAll('.leaflet-map-box').forEach((box) => {
         box.style.display = 'flex';
         box.style.alignItems = 'center';
@@ -325,7 +406,6 @@ document.addEventListener('DOMContentLoaded', () => {
     ].filter(Boolean);
   };
 
-  // Defer slightly so Leaflet script finishes loading
   setTimeout(initMaps, 250);
   window.addEventListener('load', () => {
     if (!window.__weddingMaps || !window.__weddingMaps.length) initMaps();

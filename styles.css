@@ -151,6 +151,7 @@ button, a {
 /* ============================================================================
    MAIN MOBILE-WIDTH SHELL
    ============================================================================ */
+/* CRITICAL: overflow-x: clip (not hidden!) so position: sticky works smoothly! */
 .invite-shell {
   position: relative;
   z-index: 1;
@@ -158,7 +159,7 @@ button, a {
   max-width: var(--shell-width);
   margin: 0 auto;
   background: var(--maroon-deep);
-  overflow: hidden;
+  overflow-x: clip;
   box-shadow: 0 24px 90px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(217, 176, 110, 0.18);
 }
 
@@ -170,7 +171,7 @@ button, a {
 }
 
 /* ============================================================================
-   SECTION 1: INTERACTIVE ROYAL CARVED DOUBLE DOOR OVERLAY
+   SECTION 1: TRUE 3D CARVED DOUBLE DOOR BEHIND STATIONARY SANDSTONE ARCH
    ============================================================================ */
 .door-overlay {
   position: fixed;
@@ -186,7 +187,7 @@ button, a {
   align-items: stretch;
   justify-content: center;
   overflow: hidden;
-  transition: opacity 0.65s ease 0.95s, visibility 0.65s ease 0.95s;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) 1.3s, visibility 0.55s ease 1.3s;
 }
 
 @media (max-width: 719px) {
@@ -206,7 +207,9 @@ button, a {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  perspective: 1450px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 }
 
@@ -214,8 +217,9 @@ button, a {
   position: absolute;
   inset: 0;
   z-index: 1;
-  transform: scale(1.06);
-  transition: transform 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scale(1.1);
+  transition: transform 1.85s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
 }
 
 .door-overlay.is-opening .door-peek {
@@ -229,105 +233,148 @@ button, a {
   object-position: center bottom;
 }
 
-/* Door wings use full-frame exact 50/50 split so there is zero seam mismatch on any aspect ratio */
-.door-arch-base {
-  display: none;
-}
-
-.door-wing-mask {
+.door-peek-vignette {
   position: absolute;
   inset: 0;
-  z-index: 3;
-  perspective: 1400px;
-  overflow: hidden;
+  background: radial-gradient(circle at 50% 48%, rgba(255, 224, 178, 0.14) 0%, rgba(16, 3, 9, 0.42) 100%);
+  opacity: 1;
+  transition: opacity 1.1s ease 0.3s;
+}
+
+.door-overlay.is-opening .door-peek-vignette {
+  opacity: 0;
+}
+
+/* Exact 9:16 stage ensures door wings & stationary sandstone arch NEVER misalign */
+.door-stage {
+  position: relative;
+  z-index: 2;
+  width: max(100%, 56.25vh);
+  width: max(100%, 56.25dvh);
+  height: max(100%, 177.78vw);
+  aspect-ratio: 9 / 16;
+  flex-shrink: 0;
+  transform: scale(1);
+  transform-origin: center 54%;
+  transition: transform 1.05s cubic-bezier(0.45, 0, 0.15, 1) 0.72s, opacity 0.65s ease 1.05s;
+  will-change: transform, opacity;
+}
+
+@media (min-width: 720px) {
+  .door-stage {
+    height: max(100%, 817.78px);
+  }
+}
+
+.door-overlay.is-opening .door-stage {
+  transform: scale(1.28);
+  opacity: 0;
+}
+
+/* True 3D inner wooden door wings box slightly overlapped behind the arch rim so zero seam shows */
+.door-wings-box {
+  position: absolute;
+  left: 16.9%;
+  top: 17.8%;
+  width: 66.2%;
+  height: 69.8%;
+  display: flex;
+  perspective: 1150px;
+  perspective-origin: center 52%;
+  z-index: 1;
   pointer-events: none;
 }
 
 .door-wing {
-  position: absolute;
-  inset: 0;
-  width: 100%;
+  position: relative;
+  width: 50%;
   height: 100%;
   transform-style: preserve-3d;
   backface-visibility: hidden;
-  transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease 0.85s;
+  transition: transform 1.15s cubic-bezier(0.22, 0.85, 0.25, 1);
+  will-change: transform;
 }
 
 .door-wing-left {
-  clip-path: inset(0 50% 0 0);
   transform-origin: 0% center;
 }
 
 .door-wing-right {
-  clip-path: inset(0 0 0 50%);
   transform-origin: 100% center;
 }
 
 .door-wing img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+}
+
+.door-wing-shade {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  pointer-events: none;
+}
+
+.door-wing-shade.left {
+  background: linear-gradient(90deg, rgba(16, 4, 8, 0.42) 0%, rgba(0, 0, 0, 0.65) 100%);
+}
+
+.door-wing-shade.right {
+  background: linear-gradient(270deg, rgba(16, 4, 8, 0.42) 0%, rgba(0, 0, 0, 0.65) 100%);
+}
+
+/* Doors swing cleanly inward into the dark archway depth */
+.door-overlay.is-opening .door-wing-left {
+  transform: rotateY(82deg);
+}
+
+.door-overlay.is-opening .door-wing-right {
+  transform: rotateY(-82deg);
+}
+
+.door-overlay.is-opening .door-wing-shade {
+  opacity: 0.95;
+}
+
+/* Stationary carved sandstone scalloped arch & pillars stay rock-solid around the opening */
+.door-arch-frame {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center;
-}
-
-.door-shade-left, .door-shade-right {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 1.1s ease;
+  object-fit: fill;
+  z-index: 2;
   pointer-events: none;
-}
-
-.door-shade-left {
-  background: linear-gradient(90deg, rgba(16, 4, 8, 0.18), rgba(0, 0, 0, 0.72) 50%, transparent 50%);
-}
-
-.door-shade-right {
-  background: linear-gradient(270deg, rgba(16, 4, 8, 0.18), rgba(0, 0, 0, 0.72) 50%, transparent 50%);
-}
-
-.door-overlay.is-opening .door-wing-left {
-  transform: rotateY(-102deg) scale(1.04);
-  opacity: 0.15;
-}
-
-.door-overlay.is-opening .door-wing-right {
-  transform: rotateY(102deg) scale(1.04);
-  opacity: 0.15;
-}
-
-.door-overlay.is-opening .door-shade-left,
-.door-overlay.is-opening .door-shade-right {
-  opacity: 1;
 }
 
 /* Warm diya flicker glows on bottom steps */
 .door-diya-glow {
   position: absolute;
-  bottom: 4.5%;
+  bottom: 5.5%;
   width: 58px;
   height: 58px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 200, 92, 0.62) 0%, rgba(255, 145, 42, 0.18) 48%, transparent 72%);
-  z-index: 4;
+  z-index: 3;
   pointer-events: none;
   animation: diyaPulse 2.4s ease-in-out infinite alternate;
   transition: opacity 0.4s ease;
 }
 
-.door-diya-glow.left { left: 9%; }
-.door-diya-glow.right { right: 9%; animation-delay: -0.9s; }
+.door-diya-glow.left { left: 10.5%; }
+.door-diya-glow.right { right: 10.5%; animation-delay: -0.9s; }
 .door-overlay.is-opening .door-diya-glow { opacity: 0; }
 
 .door-vignette {
   position: absolute;
   inset: 0;
-  z-index: 5;
+  z-index: 4;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(20, 4, 10, 0.12) 0%, transparent 25%, transparent 76%, rgba(18, 4, 10, 0.56) 100%);
-  transition: opacity 0.5s ease;
+  background: linear-gradient(180deg, rgba(20, 4, 10, 0.10) 0%, transparent 25%, transparent 76%, rgba(18, 4, 10, 0.56) 100%);
+  transition: opacity 0.45s ease;
 }
 .door-overlay.is-opening .door-vignette { opacity: 0; }
 
@@ -713,93 +760,55 @@ body.revealed .reveal-hero:nth-child(5) { transition-delay: 0.46s; }
 }
 
 /* ============================================================================
-   SECTION 4: HORIZONTAL PANORAMIC 8 WEDDING FUNCTIONS GALLERY
+   SECTION 4: SEAMLESS VERTICAL-TO-HORIZONTAL 8-FUNCTION PALACE CORRIDOR
+   Zero black bars, zero arrow clutter — silky continuous glide while scrolling!
    ============================================================================ */
-.celebrations-section {
+.celebrations-runway {
   position: relative;
-  background: #230610;
-  padding-bottom: 10px;
+  width: 100%;
+  height: 640svh; /* Tall vertical runway drives smooth horizontal glide across all 8 arches */
+  background: #1d0811;
 }
 
-.gallery-controls-bar {
+.celebrations-sticky {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  background: #1d0811;
+}
+
+.events-strip {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 14px 12px;
-  background: #2c0612;
-  border-top: 1px solid rgba(217, 176, 110, 0.24);
-  border-bottom: 1px solid rgba(217, 176, 110, 0.2);
-}
-
-.gallery-nav {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1px solid rgba(242, 215, 164, 0.45);
-  background: rgba(58, 12, 24, 0.75);
-  color: var(--gold-bright);
-  font-size: 1.25rem;
-  line-height: 1;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.gallery-nav:hover:not(:disabled) {
-  background: rgba(217, 176, 110, 0.24);
-}
-
-.gallery-nav:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.gallery-dots {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.gallery-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  border: none;
-  background: rgba(242, 215, 164, 0.3);
-  cursor: pointer;
-  transition: all 0.28s ease;
-  padding: 0;
-}
-
-.gallery-dot.active {
-  width: 22px;
-  background: var(--gold-bright);
-}
-
-.events-track {
-  display: flex;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-}
-
-.events-track::-webkit-scrollbar {
-  display: none;
+  flex-wrap: nowrap;
+  height: 100%;
+  width: 100%;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
 }
 
 .event-card {
   position: relative;
   flex: 0 0 100%;
   width: 100%;
-  aspect-ratio: 9 / 16;
-  max-height: 860px;
-  scroll-snap-align: center;
+  height: 100%;
   overflow: hidden;
   background: #1d0811;
+}
+
+/* Seamless carved sandstone column uniting adjacent function archways */
+.event-card:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 10px;
+  background: linear-gradient(90deg, rgba(110, 74, 38, 0.92) 0%, #efd2a2 35%, #d6ac70 68%, rgba(92, 58, 28, 0.95) 100%);
+  box-shadow: -3px 0 12px rgba(0, 0, 0, 0.35), 3px 0 12px rgba(0, 0, 0, 0.35);
+  z-index: 5;
+  pointer-events: none;
 }
 
 .event-card img {
@@ -807,15 +816,17 @@ body.revealed .reveal-hero:nth-child(5) { transition-delay: 0.46s; }
   height: 100%;
   object-fit: cover;
   object-position: center;
+  will-change: transform;
+  transform: scale(1.02);
 }
 
 /* Crisp typography placed squarely inside the clean dark upper arch chamber */
 .event-overlay {
   position: absolute;
-  top: 14%;
-  left: 16%;
-  right: 16%;
-  height: 36%;
+  top: 13%;
+  left: 14%;
+  right: 14%;
+  height: 37%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -824,6 +835,7 @@ body.revealed .reveal-hero:nth-child(5) { transition-delay: 0.46s; }
   color: #fff7ec;
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
   pointer-events: none;
+  will-change: transform, opacity;
 }
 
 .event-mini-rule {
@@ -836,7 +848,7 @@ body.revealed .reveal-hero:nth-child(5) { transition-delay: 0.46s; }
 .event-title {
   font-family: 'Cormorant Garamond', serif;
   font-weight: 600;
-  font-size: clamp(1.9rem, 7.6vw, 2.35rem);
+  font-size: clamp(1.95rem, 7.8vw, 2.4rem);
   line-height: 1.08;
   margin-bottom: 6px;
   color: #fffaf0;
@@ -851,7 +863,7 @@ body.revealed .reveal-hero:nth-child(5) { transition-delay: 0.46s; }
 }
 
 .event-date {
-  font-size: 0.84rem;
+  font-size: 0.85rem;
   font-weight: 500;
   letter-spacing: 0.015em;
   color: #fff7ec;
@@ -859,33 +871,38 @@ body.revealed .reveal-hero:nth-child(5) { transition-delay: 0.46s; }
 }
 
 .event-time {
-  font-size: 0.8rem;
+  font-size: 0.81rem;
   font-weight: 400;
   color: rgba(255, 247, 236, 0.9);
   margin-bottom: 14px;
 }
 
 .event-venue {
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 400;
   line-height: 1.5;
-  color: rgba(251, 244, 232, 0.86);
+  color: rgba(251, 244, 232, 0.88);
 }
 
-.gallery-caption-bar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 16px 4px;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(242, 215, 164, 0.85);
+/* Razor-thin ambient progress line along very bottom edge */
+.corridor-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(251, 244, 232, 0.14);
+  z-index: 6;
+  pointer-events: none;
 }
 
-.caption-sep {
-  opacity: 0.5;
+.corridor-progress-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #c99d62, #fae0ae, #e0ad6b);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
 }
 
 /* ============================================================================

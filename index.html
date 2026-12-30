@@ -45,35 +45,38 @@
 
     <!-- ================================================================
          SECTION 1: INTERACTIVE ROYAL CARVED DOUBLE DOOR OVERLAY
+         Exact 3D wooden wings swinging behind the stationary sandstone arch
          ================================================================ -->
     <div class="door-overlay" id="doorOverlay" role="dialog" aria-modal="true" aria-label="Open wedding invitation">
-      <!-- Outer static sandstone arch frame & steps (center opening is cut out) -->
-      <div class="door-chamber">
-        <!-- Behind the doors: subtle peek of twilight palace so opening feels deeply 3D -->
+      <div class="door-chamber" id="doorChamber">
+        <!-- Layer 1: Twilight palace courtyard revealed behind the carved doorway -->
         <div class="door-peek" aria-hidden="true">
           <img src="assets/hero_palace.jpg" alt="" />
+          <div class="door-peek-vignette"></div>
         </div>
 
-        <!-- Static top/side sandstone arch shell -->
-        <img src="assets/royal_door.jpg" alt="" class="door-arch-base" aria-hidden="true" />
+        <!-- Layer 2: Exact 9:16 matched stage holding wings + stationary sandstone arch -->
+        <div class="door-stage" id="doorStage">
+          <!-- True 3D hinged mahogany double doors positioned cleanly behind the arch cutout -->
+          <div class="door-wings-box" aria-hidden="true">
+            <div class="door-wing door-wing-left">
+              <img src="assets/door_wing_left.png" alt="Left carved wooden palace door" />
+              <span class="door-wing-shade left"></span>
+            </div>
+            <div class="door-wing door-wing-right">
+              <img src="assets/door_wing_right.png" alt="Right carved wooden palace door" />
+              <span class="door-wing-shade right"></span>
+            </div>
+          </div>
 
-        <!-- Hinged 3D Double Door Wings -->
-        <div class="door-wing-mask" id="doorWingMask">
-          <div class="door-wing door-wing-left" id="doorLeft">
-            <img src="assets/royal_door.jpg" alt="Left carved palace door" />
-            <div class="door-shade-left"></div>
-          </div>
-          <div class="door-wing door-wing-right" id="doorRight">
-            <img src="assets/royal_door.jpg" alt="Right carved palace door" />
-            <div class="door-shade-right"></div>
-          </div>
+          <!-- Stationary carved sandstone scalloped arch, lions, peacocks & diyas -->
+          <img src="assets/door_arch_frame.png" alt="" class="door-arch-frame" aria-hidden="true" />
+
+          <!-- Subtle flickering warm diya glow on the bottom sandstone steps -->
+          <span class="door-diya-glow left" aria-hidden="true"></span>
+          <span class="door-diya-glow right" aria-hidden="true"></span>
         </div>
 
-        <!-- Subtle warm flickering glow on the two brass diyas on the steps -->
-        <span class="door-diya-glow left" aria-hidden="true"></span>
-        <span class="door-diya-glow right" aria-hidden="true"></span>
-
-        <!-- Subtle hint shimmer -->
         <div class="door-vignette" aria-hidden="true"></div>
 
         <!-- Bottom CTA Pill -->
@@ -193,123 +196,118 @@
     </section>
 
     <!-- ================================================================
-         SECTION 4: HORIZONTAL PANORAMIC 8 WEDDING FUNCTIONS GALLERY
+         SECTION 4: SEAMLESS VERTICAL-TO-HORIZONTAL 8-FUNCTION CORRIDOR
+         Scrolling down glides smoothly sideways across all 8 royal arches
          ================================================================ -->
-    <section class="celebrations-section" id="celebrations" aria-label="Wedding celebrations schedule">
-      <div class="gallery-controls-bar" aria-label="Gallery navigation">
-        <button type="button" class="gallery-nav prev" id="galleryPrev" aria-label="Previous function">‹</button>
-        <div class="gallery-dots" id="galleryDots" role="tablist" aria-label="Choose ceremony"></div>
-        <button type="button" class="gallery-nav next" id="galleryNext" aria-label="Next function">›</button>
-      </div>
+    <section class="celebrations-runway" id="celebrations" aria-label="Wedding celebrations schedule">
+      <div class="celebrations-sticky" id="celebrationsSticky">
+        <div class="events-strip" id="eventsTrack">
 
-      <div class="events-track" id="eventsTrack" tabindex="0">
+          <!-- 1. Paat Bithai -->
+          <article class="event-card" data-index="0" aria-label="Paat Bithai">
+            <img src="assets/event_paat_bithai.jpg" alt="Paat Bithai ceremony illustration" loading="eager" />
+            <div class="event-overlay">
+              <span class="event-mini-rule" aria-hidden="true">✦</span>
+              <h3 class="event-title">Paat Bithai</h3>
+              <p class="event-date">Sunday, 7 February 2027</p>
+              <p class="event-time">9:30 AM</p>
+              <p class="event-venue">542, Indra Vihar Colony<br />Naya Gaon Road, Ward No. 36<br />Pali, Rajasthan 306401</p>
+            </div>
+          </article>
 
-        <!-- 1. Paat Bithai -->
-        <article class="event-card" data-index="0" role="tabpanel" aria-label="Paat Bithai">
-          <img src="assets/event_paat_bithai.jpg" alt="Paat Bithai ceremony illustration" loading="eager" />
-          <div class="event-overlay">
-            <span class="event-mini-rule" aria-hidden="true">✦</span>
-            <h3 class="event-title">Paat Bithai</h3>
-            <p class="event-date">Sunday, 7 February 2027</p>
-            <p class="event-time">9:30 AM</p>
-            <p class="event-venue">542, Indra Vihar Colony<br />Naya Gaon Road, Ward No. 36<br />Pali, Rajasthan 306401</p>
-          </div>
-        </article>
+          <!-- 2. Vinayak Pujan -->
+          <article class="event-card" data-index="1" aria-label="Vinayak Pujan">
+            <img src="assets/event_vinayak_pujan.jpg" alt="Vinayak Pujan ceremony illustration" loading="eager" />
+            <div class="event-overlay">
+              <span class="event-mini-rule" aria-hidden="true">✦</span>
+              <h3 class="event-title">Vinayak Pujan</h3>
+              <p class="event-subtitle">Prayers to Lord Ganesha</p>
+              <p class="event-date">Sunday, 7 February 2027</p>
+              <p class="event-time">3:00 PM</p>
+              <p class="event-venue">542, Indra Vihar Colony<br />Naya Gaon Road, Ward No. 36<br />Pali, Rajasthan 306401</p>
+            </div>
+          </article>
 
-        <!-- 2. Vinayak Pujan -->
-        <article class="event-card" data-index="1" role="tabpanel" aria-label="Vinayak Pujan">
-          <img src="assets/event_vinayak_pujan.jpg" alt="Vinayak Pujan ceremony illustration" loading="eager" />
-          <div class="event-overlay">
-            <span class="event-mini-rule" aria-hidden="true">✦</span>
-            <h3 class="event-title">Vinayak Pujan</h3>
-            <p class="event-subtitle">Prayers to Lord Ganesha</p>
-            <p class="event-date">Sunday, 7 February 2027</p>
-            <p class="event-time">3:00 PM</p>
-            <p class="event-venue">542, Indra Vihar Colony<br />Naya Gaon Road, Ward No. 36<br />Pali, Rajasthan 306401</p>
-          </div>
-        </article>
+          <!-- 3. Haldi -->
+          <article class="event-card" data-index="2" aria-label="Haldi">
+            <img src="assets/event_haldi.jpg" alt="Haldi ceremony illustration" loading="eager" />
+            <div class="event-overlay">
+              <span class="event-mini-rule" aria-hidden="true">✦</span>
+              <h3 class="event-title">Haldi</h3>
+              <p class="event-date">Tuesday, 9 February 2027</p>
+              <p class="event-time">10:30 AM</p>
+              <p class="event-venue">542, Indra Vihar Colony<br />Naya Gaon Road, Ward No. 36<br />Pali, Rajasthan 306401</p>
+            </div>
+          </article>
 
-        <!-- 3. Haldi -->
-        <article class="event-card" data-index="2" role="tabpanel" aria-label="Haldi">
-          <img src="assets/event_haldi.jpg" alt="Haldi ceremony illustration" loading="eager" />
-          <div class="event-overlay">
-            <span class="event-mini-rule" aria-hidden="true">✦</span>
-            <h3 class="event-title">Haldi</h3>
-            <p class="event-date">Tuesday, 9 February 2027</p>
-            <p class="event-time">10:30 AM</p>
-            <p class="event-venue">542, Indra Vihar Colony<br />Naya Gaon Road, Ward No. 36<br />Pali, Rajasthan 306401</p>
-          </div>
-        </article>
+          <!-- 4. Mayra -->
+          <article class="event-card" data-index="3" aria-label="Mayra">
+            <img src="assets/event_mayra.jpg" alt="Mayra ceremony illustration" loading="eager" />
+            <div class="event-overlay">
+              <span class="event-mini-rule" aria-hidden="true">✦</span>
+              <h3 class="event-title">Mayra</h3>
+              <p class="event-date">Wednesday, 10 February 2027</p>
+              <p class="event-time">11:00 AM</p>
+              <p class="event-venue">542, Indra Vihar Colony<br />Naya Gaon Road, Ward No. 36<br />Pali, Rajasthan 306401</p>
+            </div>
+          </article>
 
-        <!-- 4. Mayra -->
-        <article class="event-card" data-index="3" role="tabpanel" aria-label="Mayra">
-          <img src="assets/event_mayra.jpg" alt="Mayra ceremony illustration" loading="eager" />
-          <div class="event-overlay">
-            <span class="event-mini-rule" aria-hidden="true">✦</span>
-            <h3 class="event-title">Mayra</h3>
-            <p class="event-date">Wednesday, 10 February 2027</p>
-            <p class="event-time">11:00 AM</p>
-            <p class="event-venue">542, Indra Vihar Colony<br />Naya Gaon Road, Ward No. 36<br />Pali, Rajasthan 306401</p>
-          </div>
-        </article>
+          <!-- 5. Sangeet -->
+          <article class="event-card" data-index="4" aria-label="Sangeet">
+            <img src="assets/event_sangeet.jpg" alt="Sangeet celebration illustration" loading="eager" />
+            <div class="event-overlay">
+              <span class="event-mini-rule" aria-hidden="true">✦</span>
+              <h3 class="event-title">Sangeet</h3>
+              <p class="event-date">Wednesday, 10 February 2027</p>
+              <p class="event-time">From 7:30 PM</p>
+              <p class="event-venue">542, Indra Vihar Colony<br />Naya Gaon Road, Ward No. 36<br />Pali, Rajasthan 306401</p>
+            </div>
+          </article>
 
-        <!-- 5. Sangeet -->
-        <article class="event-card" data-index="4" role="tabpanel" aria-label="Sangeet">
-          <img src="assets/event_sangeet.jpg" alt="Sangeet celebration illustration" loading="eager" />
-          <div class="event-overlay">
-            <span class="event-mini-rule" aria-hidden="true">✦</span>
-            <h3 class="event-title">Sangeet</h3>
-            <p class="event-date">Wednesday, 10 February 2027</p>
-            <p class="event-time">From 7:30 PM</p>
-            <p class="event-venue">542, Indra Vihar Colony<br />Naya Gaon Road, Ward No. 36<br />Pali, Rajasthan 306401</p>
-          </div>
-        </article>
+          <!-- 6. Baraat departure -->
+          <article class="event-card" data-index="5" aria-label="Baraat departure">
+            <img src="assets/event_baraat.jpg" alt="Baraat procession illustration" loading="eager" />
+            <div class="event-overlay">
+              <span class="event-mini-rule" aria-hidden="true">✦</span>
+              <h3 class="event-title">Baraat departure</h3>
+              <p class="event-subtitle">Procession to Purohitasni</p>
+              <p class="event-date">Thursday, 11 February 2027</p>
+              <p class="event-time">10:30 AM</p>
+              <p class="event-venue">542, Indra Vihar Colony<br />Naya Gaon Road, Ward No. 36<br />Pali, Rajasthan 306401</p>
+            </div>
+          </article>
 
-        <!-- 6. Baraat departure -->
-        <article class="event-card" data-index="5" role="tabpanel" aria-label="Baraat departure">
-          <img src="assets/event_baraat.jpg" alt="Baraat procession illustration" loading="eager" />
-          <div class="event-overlay">
-            <span class="event-mini-rule" aria-hidden="true">✦</span>
-            <h3 class="event-title">Baraat departure</h3>
-            <p class="event-subtitle">Procession to Purohitasni</p>
-            <p class="event-date">Thursday, 11 February 2027</p>
-            <p class="event-time">10:30 AM</p>
-            <p class="event-venue">542, Indra Vihar Colony<br />Naya Gaon Road, Ward No. 36<br />Pali, Rajasthan 306401</p>
-          </div>
-        </article>
+          <!-- 7. Panigrahan Sanskar -->
+          <article class="event-card" data-index="6" aria-label="Panigrahan Sanskar">
+            <img src="assets/event_panigrahan.jpg" alt="Panigrahan Sanskar wedding mandap illustration" loading="eager" />
+            <div class="event-overlay">
+              <span class="event-mini-rule" aria-hidden="true">✦</span>
+              <h3 class="event-title">Panigrahan Sanskar</h3>
+              <p class="event-subtitle">The wedding ceremony</p>
+              <p class="event-date">Thursday, 11 February 2027</p>
+              <p class="event-time">At dusk</p>
+              <p class="event-venue">Purohitasni, Rajasthan</p>
+            </div>
+          </article>
 
-        <!-- 7. Panigrahan Sanskar -->
-        <article class="event-card" data-index="6" role="tabpanel" aria-label="Panigrahan Sanskar">
-          <img src="assets/event_panigrahan.jpg" alt="Panigrahan Sanskar wedding mandap illustration" loading="eager" />
-          <div class="event-overlay">
-            <span class="event-mini-rule" aria-hidden="true">✦</span>
-            <h3 class="event-title">Panigrahan Sanskar</h3>
-            <p class="event-subtitle">The wedding ceremony</p>
-            <p class="event-date">Thursday, 11 February 2027</p>
-            <p class="event-time">At dusk</p>
-            <p class="event-venue">Purohitasni, Rajasthan</p>
-          </div>
-        </article>
+          <!-- 8. Reception -->
+          <article class="event-card" data-index="7" aria-label="Reception">
+            <img src="assets/event_reception.jpg" alt="Reception celebration illustration" loading="eager" />
+            <div class="event-overlay">
+              <span class="event-mini-rule" aria-hidden="true">✦</span>
+              <h3 class="event-title">Reception</h3>
+              <p class="event-date">Saturday, 13 February 2027</p>
+              <p class="event-time">6 PM</p>
+              <p class="event-venue">Chandan Villa, 542, Indra Vihar Colony<br />Naya Gaon Road, Ward No. 36<br />Pali, Rajasthan 306401</p>
+            </div>
+          </article>
 
-        <!-- 8. Reception -->
-        <article class="event-card" data-index="7" role="tabpanel" aria-label="Reception">
-          <img src="assets/event_reception.jpg" alt="Reception celebration illustration" loading="eager" />
-          <div class="event-overlay">
-            <span class="event-mini-rule" aria-hidden="true">✦</span>
-            <h3 class="event-title">Reception</h3>
-            <p class="event-date">Saturday, 13 February 2027</p>
-            <p class="event-time">6 PM</p>
-            <p class="event-venue">Chandan Villa, 542, Indra Vihar Colony<br />Naya Gaon Road, Ward No. 36<br />Pali, Rajasthan 306401</p>
-          </div>
-        </article>
+        </div>
 
-      </div>
-
-      <!-- Subtle live ceremony label indicator below carousel -->
-      <div class="gallery-caption-bar">
-        <span id="galleryCounter">1 / 8</span>
-        <span class="caption-sep">·</span>
-        <span id="galleryLabel">Paat Bithai</span>
+        <!-- Razor-thin ambient gold progress hairline (zero visual clutter) -->
+        <div class="corridor-progress-track" aria-hidden="true">
+          <div class="corridor-progress-fill" id="corridorProgressFill"></div>
+        </div>
       </div>
     </section>
 
